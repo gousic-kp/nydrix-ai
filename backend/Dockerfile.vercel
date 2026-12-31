@@ -2,9 +2,11 @@ FROM python:3.11-slim
 
 WORKDIR /app
 
-# OpenCV / MediaPipe runtime libraries
+# OpenCV / MediaPipe runtime libraries (including EGL / GLES2 required by MediaPipe Tasks)
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libgl1 \
+    libegl1 \
+    libgles2 \
     libglib2.0-0 \
     libsm6 \
     libxext6 \
@@ -16,6 +18,9 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
+
+# Build-time smoke check to guarantee MediaPipe FaceLandmarker loads cleanly
+RUN python -c "from app.cv.face_landmarker import get_vision_analyzer; h = get_vision_analyzer().health_status(); print(h); assert h['model_available'], h"
 
 RUN useradd -m -u 10001 appuser && chown -R appuser:appuser /app
 USER appuser

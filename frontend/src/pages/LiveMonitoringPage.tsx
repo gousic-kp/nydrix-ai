@@ -680,7 +680,9 @@ export const LiveMonitoringPage: React.FC = () => {
             {obs && !obs.is_reliable && sessionId && (
               <div className="absolute bottom-3 left-3 right-3 rounded-xl border border-amber-500/50 bg-black/85 px-4 py-2.5 text-xs text-amber-200 backdrop-blur-md">
                 <strong>Tracking Unavailable (Closure Timer Paused):</strong>{' '}
-                {!obs.face_detected
+                {!obs.model_available
+                  ? obs.unreliable_reason || 'AI face landmark model is unavailable.'
+                  : !obs.face_detected
                   ? 'Face not detected. Please adjust your position in front of the camera.'
                   : 'Eye tracking unavailable. Please check camera visibility and lighting.'}
               </div>
