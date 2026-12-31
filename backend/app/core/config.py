@@ -1,25 +1,31 @@
 """Application configuration loaded from environment variables."""
 
 from functools import lru_cache
+import os
 from pathlib import Path
 from typing import List
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 BASE_DIR = Path(__file__).resolve().parents[2]
+DEFAULT_DB_PATH = (
+    "/tmp/nydrix.db"
+    if os.environ.get("VERCEL")
+    else (BASE_DIR / "nydrix.db").as_posix()
+)
 
 
 class Settings(BaseSettings):
     app_name: str = "NYDRIX AI"
     app_tagline: str = "Intelligence That Understands the Driver."
     nydrix_env: str = "development"
-    database_url: str = f"sqlite:///{(BASE_DIR / 'nydrix.db').as_posix()}"
+    database_url: str = f"sqlite:///{DEFAULT_DB_PATH}"
 
     jwt_secret_key: str = "nydrix-dev-secret-change-in-production-9f8e7d6c5b4a"
     jwt_algorithm: str = "HS256"
     jwt_access_token_expire_minutes: int = 1440
 
-    cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
+    cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173,https://nydrix-ai.vercel.app"
 
     openweather_api_key: str = ""
     traffic_api_key: str = ""
