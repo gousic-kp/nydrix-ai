@@ -167,9 +167,9 @@ class DriverVisionAnalyzer:
                 base_options=base_options,
                 running_mode=mp_vision.RunningMode.IMAGE,
                 num_faces=1,
-                min_face_detection_confidence=0.45,
-                min_face_presence_confidence=0.45,
-                min_tracking_confidence=0.45,
+                min_face_detection_confidence=0.35,
+                min_face_presence_confidence=0.35,
+                min_tracking_confidence=0.35,
                 output_face_blendshapes=False,
                 output_facial_transformation_matrixes=False,
             )
@@ -229,6 +229,15 @@ class DriverVisionAnalyzer:
         gray = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2GRAY)
         lighting_quality, lighting_score = assess_lighting(gray)
 
+        # Mild CLAHE contrast enhancement for dim indoor lighting (raw gray is still used for lighting metrics)
+        detect_bgr = frame_bgr
+        if float(np.mean(gray)) < 95.0 and lighting_quality != "TOO_DARK":
+            lab = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2LAB)
+            l_ch, a_ch, b_ch = cv2.split(lab)
+            clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))
+            l_eq = clahe.apply(l_ch)
+            detect_bgr = cv2.cvtColor(cv2.merge((l_eq, a_ch, b_ch)), cv2.COLOR_LAB2BGR)
+
         if not self.model_available or self._landmarker is None:
             return FrameObservation(
                 timestamp_ms=timestamp_ms,
@@ -259,7 +268,7 @@ class DriverVisionAnalyzer:
                 facial_activity=0.0,
             )
 
-        rgb = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2RGB)
+        rgb = np.ascontiguousarray(cv2.cvtColor(detect_bgr, cv2.COLOR_BGR2RGB))
         mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
 
         with self._lock:

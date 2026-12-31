@@ -173,13 +173,14 @@ export const LiveMonitoringPage: React.FC = () => {
   const captureFrameBase64 = (): string | null => {
     const video = videoRef.current;
     const canvas = captureCanvasRef.current;
-    if (!video || !canvas || video.readyState < 2) return null;
-    canvas.width = 480;
-    canvas.height = 360;
+    if (!video || !canvas || video.readyState < 2 || !video.videoWidth || !video.videoHeight) return null;
+    const scale = Math.min(1, 640 / video.videoWidth);
+    canvas.width = Math.round(video.videoWidth * scale);
+    canvas.height = Math.round(video.videoHeight * scale);
     const ctx = canvas.getContext('2d');
     if (!ctx) return null;
     ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-    return canvas.toDataURL('image/jpeg', 0.72);
+    return canvas.toDataURL('image/jpeg', 0.78);
   };
 
   const drawOverlay = (obs: any, eyeMon: any) => {
