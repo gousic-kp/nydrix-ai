@@ -540,6 +540,8 @@ def analyze_single_frame(
         session=sess,
         image_base64=payload.image_base64,
         env_ctx=payload.environmental_context,
+        persist_interval_sec=1.8,
+        ear_threshold_override=payload.ear_threshold,
     )
 
 

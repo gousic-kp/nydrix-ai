@@ -23,6 +23,7 @@ class FrameAnalysisRequest(BaseModel):
     image_base64: str
     session_id: Optional[int] = None
     calibration_mode: bool = False
+    ear_threshold: Optional[float] = Field(None, ge=0.14, le=0.28)
     environmental_context: Optional[Dict[str, Any]] = None
 
 

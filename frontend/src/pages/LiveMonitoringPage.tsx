@@ -53,7 +53,9 @@ export const LiveMonitoringPage: React.FC = () => {
   const [cameraActive, setCameraActive] = useState(false);
   const [cameraError, setCameraError] = useState('');
   const [wsConnected, setWsConnected] = useState(false);
+  const [transportMode, setTransportMode] = useState<'STANDBY' | 'WS' | 'HTTP'>('STANDBY');
   const [sessionId, setSessionId] = useState<number | null>(null);
+  const httpLoopActiveRef = useRef(false);
   const [sessionCode, setSessionCode] = useState<string | null>(null);
   const [telemetry, setTelemetry] = useState<any>(null);
 
@@ -103,6 +105,7 @@ export const LiveMonitoringPage: React.FC = () => {
 
   const stopCameraAndStream = () => {
     eyeAudioController.stopCriticalLoop();
+    httpLoopActiveRef.current = false;
     if (timerRef.current) {
       window.clearInterval(timerRef.current);
       timerRef.current = null;
@@ -117,6 +120,7 @@ export const LiveMonitoringPage: React.FC = () => {
     }
     setCameraActive(false);
     setWsConnected(false);
+    setTransportMode('STANDBY');
   };
 
   useEffect(() => {
@@ -340,34 +344,7 @@ export const LiveMonitoringPage: React.FC = () => {
       setSessionCode(startRes.session.session_code);
       startGpsTracking(sid);
 
-      const ws = new WebSocket(buildMonitorWsUrl(sid));
-      wsRef.current = ws;
-
-      ws.onopen = () => {
-        setWsConnected(true);
-        timerRef.current = window.setInterval(() => {
-          if (ws.readyState !== WebSocket.OPEN) return;
-          const b64 = captureFrameBase64();
-          if (b64) {
-            ws.send(
-              JSON.stringify({
-                type: 'frame',
-                image_base64: b64,
-                ear_threshold: envRef.current.earThreshold,
-                environmental_context: {
-                  traffic_status: envRef.current.traffic,
-                  weather_status: envRef.current.weather,
-                  visibility_status: envRef.current.visibility,
-                },
-              })
-            );
-          }
-        }, 220);
-      };
-
-      ws.onmessage = (evt) => {
-        const payload = JSON.parse(evt.data);
-        if (payload.type !== 'telemetry') return;
+      const handleTelemetryPayload = (payload: any) => {
         setTelemetry(payload);
         drawOverlay(payload.observation, payload.eye_monitoring);
         handleAudioTransitions(payload.eye_monitoring, payload.recorded_eye_alert);
@@ -402,13 +379,96 @@ export const LiveMonitoringPage: React.FC = () => {
         });
       };
 
+      const startHttpFallbackStream = () => {
+        if (httpLoopActiveRef.current) return;
+        httpLoopActiveRef.current = true;
+        setTransportMode('HTTP');
+        setCameraError('');
+        const pump = async () => {
+          while (httpLoopActiveRef.current) {
+            const b64 = captureFrameBase64();
+            if (b64) {
+              try {
+                const payload = await apiRequest('/api/v1/monitoring/analyze-frame', {
+                  method: 'POST',
+                  body: JSON.stringify({
+                    image_base64: b64,
+                    session_id: sid,
+                    ear_threshold: envRef.current.earThreshold,
+                    environmental_context: {
+                      traffic_status: envRef.current.traffic,
+                      weather_status: envRef.current.weather,
+                      visibility_status: envRef.current.visibility,
+                    },
+                  }),
+                });
+                if (httpLoopActiveRef.current) {
+                  handleTelemetryPayload(payload);
+                }
+              } catch (err: any) {
+                if (httpLoopActiveRef.current) {
+                  setCameraError(err.message || 'Frame analysis request failed.');
+                }
+              }
+            }
+            await new Promise((r) => setTimeout(r, 240));
+          }
+        };
+        pump();
+      };
+
+      let wsOpened = false;
+      const ws = new WebSocket(buildMonitorWsUrl(sid));
+      wsRef.current = ws;
+
+      ws.onopen = () => {
+        wsOpened = true;
+        setWsConnected(true);
+        setTransportMode('WS');
+        timerRef.current = window.setInterval(() => {
+          if (ws.readyState !== WebSocket.OPEN) return;
+          const b64 = captureFrameBase64();
+          if (b64) {
+            ws.send(
+              JSON.stringify({
+                type: 'frame',
+                image_base64: b64,
+                ear_threshold: envRef.current.earThreshold,
+                environmental_context: {
+                  traffic_status: envRef.current.traffic,
+                  weather_status: envRef.current.weather,
+                  visibility_status: envRef.current.visibility,
+                },
+              })
+            );
+          }
+        }, 220);
+      };
+
+      ws.onmessage = (evt) => {
+        const payload = JSON.parse(evt.data);
+        if (payload.type !== 'telemetry') return;
+        handleTelemetryPayload(payload);
+      };
+
       ws.onclose = () => {
         setWsConnected(false);
-        eyeAudioController.stopCriticalLoop();
+        if (timerRef.current) {
+          window.clearInterval(timerRef.current);
+          timerRef.current = null;
+        }
+        // Automatic fallback to HTTPS frame streaming if host blocks WebSocket upgrades (e.g., serverless container)
+        if (!wsOpened && streamRef.current) {
+          startHttpFallbackStream();
+        } else {
+          eyeAudioController.stopCriticalLoop();
+        }
       };
       ws.onerror = () => {
-        setCameraError('WebSocket connection to backend CV pipeline was interrupted.');
         setWsConnected(false);
+        if (!wsOpened && streamRef.current) {
+          startHttpFallbackStream();
+        }
       };
     } catch (err: any) {
       setCameraError(err.message || 'Failed to start monitoring session');
@@ -628,9 +688,13 @@ export const LiveMonitoringPage: React.FC = () => {
               {sessionCode && <span className="font-mono text-[#FF8A00]">{sessionCode}</span>}
             </div>
             <div className="flex items-center gap-2">
-              {wsConnected ? (
+              {transportMode === 'WS' ? (
                 <span className="flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] text-emerald-400">
                   <Wifi className="h-3 w-3" /> WebSocket Live
+                </span>
+              ) : transportMode === 'HTTP' ? (
+                <span className="flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] text-emerald-400">
+                  <Wifi className="h-3 w-3" /> HTTPS Realtime Stream
                 </span>
               ) : (
                 <span className="flex items-center gap-1 rounded-full bg-[#292929] px-2.5 py-0.5 text-[11px] text-[#A3A3A3]">
