@@ -1,0 +1,96 @@
+{
+  "model_name": "RandomForestClassifier (StandardScaler Pipeline)",
+  "total_samples": 360,
+  "train_samples": 288,
+  "test_samples": 72,
+  "accuracy": 1.0,
+  "macro_f1": 1.0,
+  "labels": [
+    "LOW",
+    "MODERATE",
+    "HIGH"
+  ],
+  "confusion_matrix": [
+    [
+      24,
+      0,
+      0
+    ],
+    [
+      0,
+      24,
+      0
+    ],
+    [
+      0,
+      0,
+      24
+    ]
+  ],
+  "feature_importances": [
+    {
+      "feature": "environmental_complexity",
+      "importance": 0.2545
+    },
+    {
+      "feature": "gaze_change_rate",
+      "importance": 0.2132
+    },
+    {
+      "feature": "attention_consistency",
+      "importance": 0.1634
+    },
+    {
+      "feature": "gaze_variance",
+      "importance": 0.0927
+    },
+    {
+      "feature": "head_movement_rate",
+      "importance": 0.0873
+    },
+    {
+      "feature": "eye_closure_duration_ms",
+      "importance": 0.0686
+    },
+    {
+      "feature": "facial_movement_index",
+      "importance": 0.0529
+    },
+    {
+      "feature": "eye_closure_ratio",
+      "importance": 0.0318
+    },
+    {
+      "feature": "session_duration_min",
+      "importance": 0.0235
+    },
+    {
+      "feature": "mean_ear",
+      "importance": 0.0089
+    },
+    {
+      "feature": "blink_frequency_bpm",
+      "importance": 0.0033
+    }
+  ],
+  "last_trained_at": "2027-01-01T15:35:52.160091+00:00",
+  "feature_columns": [
+    "blink_frequency_bpm",
+    "mean_ear",
+    "eye_closure_ratio",
+    "eye_closure_duration_ms",
+    "gaze_change_rate",
+    "gaze_variance",
+    "head_movement_rate",
+    "facial_movement_index",
+    "attention_consistency",
+    "environmental_complexity",
+    "session_duration_min"
+  ],
+  "classes": [
+    "LOW",
+    "MODERATE",
+    "HIGH"
+  ],
+  "disclaimer": "Synthetic benchmark research dataset generated from realistic behavioural ranges for prototype ML training and evaluation. Not derived from clinical patient records."
+}

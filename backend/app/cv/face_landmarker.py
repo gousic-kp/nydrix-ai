@@ -20,7 +20,9 @@ except Exception:
     MEDIAPIPE_AVAILABLE = False
 
 
-MODEL_PATH = Path(__file__).resolve().parents[2] / "models" / "face_landmarker.task"
+_BACKEND_MODEL = Path(__file__).resolve().parents[2] / "models" / "face_landmarker.task"
+_ROOT_MODEL_DATA = Path(__file__).resolve().parents[3] / "model_data" / "face_landmarker.task"
+MODEL_PATH = _ROOT_MODEL_DATA if _ROOT_MODEL_DATA.exists() else _BACKEND_MODEL
 
 # MediaPipe 478-landmark indices across 8 facial regions (anatomical subject left/right)
 LEFT_EYE_IDX = [362, 385, 387, 263, 373, 380]

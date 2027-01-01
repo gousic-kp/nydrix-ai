@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+import json
 from pathlib import Path
 from typing import Any, Dict, List, Optional
+import joblib
 import numpy as np
 import pandas as pd
 from sklearn.ensemble import RandomForestClassifier
@@ -15,6 +17,8 @@ from sklearn.preprocessing import StandardScaler
 
 DATA_DIR = Path(__file__).resolve().parents[2] / "data"
 DATASET_PATH = DATA_DIR / "driver_cognitive_dataset.csv"
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
+MODEL_DATA_DIR = PROJECT_ROOT / "model_data"
 
 FEATURE_COLUMNS = [
     "blink_frequency_bpm",
@@ -196,7 +200,28 @@ class DatasetModelEngine:
             "feature_importances": feature_importances,
             "last_trained_at": self.last_trained_at,
         }
+        self._persist_model_artifacts()
         return self.evaluation
+
+    def _persist_model_artifacts(self) -> None:
+        if self.pipeline is None:
+            return
+        targets = [self.path.parent]
+        if self.path == DATASET_PATH and MODEL_DATA_DIR.exists():
+            targets.append(MODEL_DATA_DIR)
+        for directory in targets:
+            try:
+                directory.mkdir(parents=True, exist_ok=True)
+                joblib.dump(self.pipeline, directory / "cognitive_workload_rf.joblib")
+                meta = {
+                    **self.evaluation,
+                    "feature_columns": FEATURE_COLUMNS,
+                    "classes": CLASSES,
+                    "disclaimer": DATASET_DISCLAIMER,
+                }
+                (directory / "model_metadata.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
+            except OSError:
+                pass
 
     def predict_probabilities(self, feature_row: Dict[str, float]) -> Optional[Dict[str, Any]]:
         if self.pipeline is None:
@@ -253,6 +278,11 @@ class DatasetModelEngine:
 
         merged = pd.concat([df, pd.DataFrame(cleaned)], ignore_index=True)
         merged.to_csv(self.path, index=False)
+        if self.path == DATASET_PATH and MODEL_DATA_DIR.exists():
+            try:
+                merged.to_csv(MODEL_DATA_DIR / "driver_cognitive_dataset.csv", index=False)
+            except OSError:
+                pass
         eval_res = self.train_from_dataframe(merged)
         return {"added_rows": len(cleaned), "total_rows": int(len(merged)), "evaluation": eval_res}
 
