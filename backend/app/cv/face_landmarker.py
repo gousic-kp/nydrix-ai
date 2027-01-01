@@ -22,26 +22,26 @@ except Exception:
 
 MODEL_PATH = Path(__file__).resolve().parents[2] / "models" / "face_landmarker.task"
 
-# MediaPipe 478-landmark indices across 8 facial regions
-LEFT_EYE_IDX = [33, 160, 158, 133, 153, 144]
-RIGHT_EYE_IDX = [362, 385, 387, 263, 373, 380]
-LEFT_BROW_IDX = [70, 63, 105, 66, 107]
-RIGHT_BROW_IDX = [336, 296, 334, 293, 300]
+# MediaPipe 478-landmark indices across 8 facial regions (anatomical subject left/right)
+LEFT_EYE_IDX = [362, 385, 387, 263, 373, 380]
+RIGHT_EYE_IDX = [33, 160, 158, 133, 153, 144]
+LEFT_BROW_IDX = [336, 296, 334, 293, 300]
+RIGHT_BROW_IDX = [70, 63, 105, 66, 107]
 NOSE_IDX = [1, 4, 5, 195, 197, 6]
 MOUTH_IDX = [61, 146, 91, 181, 84, 17, 314, 405, 321, 375, 291, 13, 14]
 FACE_OUTLINE_IDX = [10, 338, 297, 332, 284, 251, 389, 356, 454, 323, 361, 288, 397, 365, 379, 378, 400, 377, 152, 148, 176, 149, 150, 136, 172, 58, 132, 93, 234, 127, 162, 21, 54, 103, 67, 109]
-LEFT_IRIS_IDX = [468, 469, 470, 471, 472]
-RIGHT_IRIS_IDX = [473, 474, 475, 476, 477]
+LEFT_IRIS_IDX = [473, 474, 475, 476, 477]
+RIGHT_IRIS_IDX = [468, 469, 470, 471, 472]
 POSE_LANDMARK_IDX = [1, 152, 33, 263, 61, 291]
 
 MODEL_3D_POINTS = np.array(
     [
         (0.0, 0.0, 0.0),          # Nose tip
         (0.0, -330.0, -65.0),     # Chin
-        (-225.0, 170.0, -135.0),  # Left eye outer corner
-        (225.0, 170.0, -135.0),   # Right eye outer corner
-        (-150.0, -150.0, -125.0), # Left mouth corner
-        (150.0, -150.0, -125.0),  # Right mouth corner
+        (-225.0, 170.0, -135.0),  # Right eye outer corner (33, image-left)
+        (225.0, 170.0, -135.0),   # Left eye outer corner (263, image-right)
+        (-150.0, -150.0, -125.0), # Right mouth corner (61, image-left)
+        (150.0, -150.0, -125.0),  # Left mouth corner (291, image-right)
     ],
     dtype=np.float64,
 )

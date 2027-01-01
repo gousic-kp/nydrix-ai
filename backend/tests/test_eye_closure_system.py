@@ -290,3 +290,29 @@ def test_eye_closure_alert_persistence_and_acknowledgement():
         ack = client.post("/api/monitoring/alerts/acknowledge", headers=headers, json={"alert_id": saved_id})
         assert ack.status_code == 200
         assert ack.json()["is_acknowledged"] is True
+
+
+def test_anatomical_left_right_eye_landmark_indices():
+    from mediapipe.tasks.python.vision import FaceLandmarksConnections as F
+    from app.cv.face_landmarker import (
+        LEFT_BROW_IDX,
+        LEFT_EYE_IDX,
+        LEFT_IRIS_IDX,
+        RIGHT_BROW_IDX,
+        RIGHT_EYE_IDX,
+        RIGHT_IRIS_IDX,
+    )
+
+    mp_left_eye = {c.start for c in F.FACE_LANDMARKS_LEFT_EYE} | {c.end for c in F.FACE_LANDMARKS_LEFT_EYE}
+    mp_right_eye = {c.start for c in F.FACE_LANDMARKS_RIGHT_EYE} | {c.end for c in F.FACE_LANDMARKS_RIGHT_EYE}
+    mp_left_brow = {c.start for c in F.FACE_LANDMARKS_LEFT_EYEBROW} | {c.end for c in F.FACE_LANDMARKS_LEFT_EYEBROW}
+    mp_right_brow = {c.start for c in F.FACE_LANDMARKS_RIGHT_EYEBROW} | {c.end for c in F.FACE_LANDMARKS_RIGHT_EYEBROW}
+    mp_left_iris = {c.start for c in F.FACE_LANDMARKS_LEFT_IRIS} | {c.end for c in F.FACE_LANDMARKS_LEFT_IRIS}
+    mp_right_iris = {c.start for c in F.FACE_LANDMARKS_RIGHT_IRIS} | {c.end for c in F.FACE_LANDMARKS_RIGHT_IRIS}
+
+    assert set(LEFT_EYE_IDX).issubset(mp_left_eye)
+    assert set(RIGHT_EYE_IDX).issubset(mp_right_eye)
+    assert set(LEFT_BROW_IDX).issubset(mp_left_brow)
+    assert set(RIGHT_BROW_IDX).issubset(mp_right_brow)
+    assert mp_left_iris.issubset(set(LEFT_IRIS_IDX))
+    assert mp_right_iris.issubset(set(RIGHT_IRIS_IDX))
