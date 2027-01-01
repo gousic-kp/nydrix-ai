@@ -18,6 +18,7 @@ import {
   WifiOff,
 } from 'lucide-react';
 import { apiRequest, buildMonitorWsUrl } from '../api/client';
+import { CustomVoiceAlertPanel } from '../components/CustomVoiceAlertPanel';
 import { useApp } from '../context/AppContext';
 import { eyeAudioController } from '../utils/audioAlerts';
 
@@ -74,6 +75,7 @@ export const LiveMonitoringPage: React.FC = () => {
   const [audioMuted, setAudioMuted] = useState(false);
   const [audioVolume, setAudioVolume] = useState(0.75);
   const [audioUnlocked, setAudioUnlocked] = useState(false);
+  const [showVoiceConfig, setShowVoiceConfig] = useState(false);
   const [activeCriticalAlert, setActiveCriticalAlert] = useState<any>(null);
   const [eyeAlerts, setEyeAlerts] = useState<any[]>([]);
 
@@ -587,6 +589,18 @@ export const LiveMonitoringPage: React.FC = () => {
           </button>
 
           <button
+            type="button"
+            onClick={() => setShowVoiceConfig((v) => !v)}
+            className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium ${
+              showVoiceConfig
+                ? 'border-[#FF6B00] bg-[#FF6B00]/15 text-[#FF8A00]'
+                : 'border-[#292929] bg-[#171717] text-[#A3A3A3] hover:border-[#FF6B00] hover:text-white'
+            }`}
+          >
+            Custom Voice
+          </button>
+
+          <button
             onClick={runCalibration}
             disabled={calibrating || Boolean(sessionId)}
             className="inline-flex items-center gap-2 rounded-xl border border-[#292929] bg-[#171717] px-4 py-2 text-xs font-semibold text-white hover:border-[#FF6B00] disabled:opacity-50"
@@ -993,6 +1007,8 @@ export const LiveMonitoringPage: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {showVoiceConfig && <CustomVoiceAlertPanel compact />}
     </div>
   );
 };

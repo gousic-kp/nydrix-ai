@@ -8,6 +8,7 @@ import { AttentionHeatmapPage } from './pages/AttentionHeatmapPage';
 import { ForgotPasswordPage, LoginPage, RegisterPage } from './pages/AuthPages';
 import { CompanionPage } from './pages/CompanionPage';
 import { DashboardPage } from './pages/DashboardPage';
+import { DatasetPage } from './pages/DatasetPage';
 import { DriverIntelligencePage } from './pages/DriverIntelligencePage';
 import { EmergencyCentrePage } from './pages/EmergencyCentrePage';
 import { LandingPage } from './pages/LandingPage';
@@ -47,6 +48,7 @@ export function AppRoutes() {
       <Route path="/predictive" element={<ProtectedRoute><PredictivePage /></ProtectedRoute>} />
       <Route path="/attention" element={<ProtectedRoute><AttentionHeatmapPage /></ProtectedRoute>} />
       <Route path="/scenario-lab" element={<ProtectedRoute><ScenarioLabPage /></ProtectedRoute>} />
+      <Route path="/dataset" element={<ProtectedRoute><DatasetPage /></ProtectedRoute>} />
       <Route path="/companion" element={<ProtectedRoute><CompanionPage /></ProtectedRoute>} />
       <Route path="/navigation" element={<ProtectedRoute><NavigationPage /></ProtectedRoute>} />
       <Route path="/focus" element={<ProtectedRoute><FocusModePage /></ProtectedRoute>} />

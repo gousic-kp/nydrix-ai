@@ -12,6 +12,7 @@ from app.routes import (
     auth,
     baseline,
     companion,
+    dataset,
     emergency_gps,
     eye_monitoring,
     fleet,
@@ -57,6 +58,7 @@ app.include_router(settings_privacy.router)
 app.include_router(fleet.router)
 app.include_router(eye_monitoring.router)
 app.include_router(emergency_gps.router)
+app.include_router(dataset.router)
 
 
 @app.get("/api/v1/health")

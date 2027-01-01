@@ -1,14 +1,16 @@
 import React, { useEffect, useState } from 'react';
-import { Globe, Lock, PhoneCall, Plus, Save, Shield, Trash2, Truck } from 'lucide-react';
+import { Globe, Lock, Moon, PhoneCall, Plus, Save, Shield, Sun, Trash2, Truck } from 'lucide-react';
 import { apiRequest } from '../api/client';
+import { CustomVoiceAlertPanel } from '../components/CustomVoiceAlertPanel';
 import { useApp } from '../context/AppContext';
 import { useAuth } from '../context/AuthContext';
 
 export const SettingsPage: React.FC = () => {
-  const { language, setLanguage, setSoundEnabled } = useApp();
+  const { language, setLanguage, setSoundEnabled, themeMode, setThemeMode } = useApp();
   const { user, profile, refreshMe } = useAuth();
   const [settings, setSettings] = useState<any>({
     language: 'en',
+    theme: themeMode,
     alert_sensitivity: 'balanced',
     sound_enabled: true,
     auto_focus_mode: true,
@@ -78,6 +80,9 @@ export const SettingsPage: React.FC = () => {
     ]);
     setLanguage(settings.language);
     setSoundEnabled(settings.sound_enabled);
+    if (settings.theme === 'day' || settings.theme === 'night') {
+      setThemeMode(settings.theme);
+    }
     await refreshMe();
     setSavedMsg('Settings and profile preferences saved.');
   };
@@ -167,6 +172,37 @@ export const SettingsPage: React.FC = () => {
               <option value="1280x720">1280 x 720 (HD)</option>
             </select>
           </div>
+
+          <div>
+            <label className="mb-1.5 flex items-center gap-1.5 text-[#A3A3A3]">
+              {themeMode === 'day' ? (
+                <Sun className="h-3.5 w-3.5 text-[#FF8A00]" />
+              ) : (
+                <Moon className="h-3.5 w-3.5 text-[#FF6B00]" />
+              )}{' '}
+              Display Mode (Day / Night)
+            </label>
+            <div className="grid grid-cols-2 gap-2">
+              {(['night', 'day'] as const).map((mode) => (
+                <button
+                  key={mode}
+                  type="button"
+                  onClick={() => {
+                    setSettings({ ...settings, theme: mode });
+                    setThemeMode(mode);
+                  }}
+                  className={`flex items-center justify-center gap-2 rounded-xl border p-2.5 text-xs font-semibold transition ${
+                    (settings.theme || themeMode) === mode
+                      ? 'border-[#FF6B00] bg-[#FF6B00]/15 text-white'
+                      : 'border-[#292929] bg-[#111111] text-[#A3A3A3] hover:text-white'
+                  }`}
+                >
+                  {mode === 'night' ? <Moon className="h-3.5 w-3.5" /> : <Sun className="h-3.5 w-3.5" />}
+                  {mode === 'night' ? 'Night (Obsidian)' : 'Day (Light)'}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
 
         <div className="flex flex-wrap gap-6 pt-2">
@@ -197,6 +233,9 @@ export const SettingsPage: React.FC = () => {
           <Save className="h-4 w-4" /> Save Settings (Active Language: {language.toUpperCase()})
         </button>
       </form>
+
+      {/* Custom Voice & Audio Alert Configuration */}
+      <CustomVoiceAlertPanel />
 
       {/* Emergency Contacts Configuration */}
       <div className="glass-card rounded-2xl p-6 space-y-4 text-xs">

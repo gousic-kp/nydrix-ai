@@ -7,6 +7,7 @@ import {
   Bell,
   Bot,
   Compass,
+  Database,
   Eye,
   FileText,
   FlaskConical,
@@ -16,11 +17,13 @@ import {
   LogOut,
   Menu,
   Minimize2,
+  Moon,
   Navigation,
   Settings,
   ShieldAlert,
   Siren,
   Sparkles,
+  Sun,
   TrendingUp,
   Truck,
   UserCheck,
@@ -31,7 +34,7 @@ import { useApp } from '../context/AppContext';
 
 export const DashboardLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, logout } = useAuth();
-  const { t, focusMode, setFocusMode, unreadNotifications, liveTelemetry } = useApp();
+  const { t, themeMode, toggleTheme, focusMode, setFocusMode, unreadNotifications, liveTelemetry } = useApp();
   const [mobileOpen, setMobileOpen] = useState(false);
   const navigate = useNavigate();
 
@@ -43,6 +46,7 @@ export const DashboardLayout: React.FC<{ children: React.ReactNode }> = ({ child
     { to: '/predictive', label: t('nav_predictive'), icon: TrendingUp },
     { to: '/attention', label: t('nav_attention'), icon: Eye },
     { to: '/scenario-lab', label: t('nav_scenario_lab'), icon: FlaskConical },
+    { to: '/dataset', label: t('nav_dataset'), icon: Database },
     { to: '/companion', label: t('nav_companion'), icon: Bot },
     { to: '/navigation', label: t('nav_navigation'), icon: Navigation },
     { to: '/focus', label: t('nav_focus'), icon: Minimize2 },
@@ -72,6 +76,24 @@ export const DashboardLayout: React.FC<{ children: React.ReactNode }> = ({ child
             </span>
           </div>
           <div className="flex items-center gap-3">
+            <button
+              onClick={toggleTheme}
+              aria-label="Toggle Day/Night Mode"
+              title={themeMode === 'night' ? 'Switch to Day Mode' : 'Switch to Night Mode'}
+              className="flex items-center gap-1.5 rounded-lg border border-[#292929] px-3 py-1.5 text-xs text-[#A3A3A3] hover:border-[#FF6B00] hover:text-white transition"
+            >
+              {themeMode === 'night' ? (
+                <>
+                  <Sun className="h-3.5 w-3.5 text-[#FF8A00]" />
+                  <span>Day</span>
+                </>
+              ) : (
+                <>
+                  <Moon className="h-3.5 w-3.5 text-[#FF6B00]" />
+                  <span>Night</span>
+                </>
+              )}
+            </button>
             <button
               onClick={() => navigate('/focus')}
               className="rounded-lg border border-[#292929] px-3 py-1.5 text-xs text-[#A3A3A3] hover:border-[#FF6B00] hover:text-white"
@@ -203,6 +225,24 @@ export const DashboardLayout: React.FC<{ children: React.ReactNode }> = ({ child
                 Live: {liveTelemetry.workloadScore !== null ? `${liveTelemetry.workloadScore}%` : 'Active'}
               </button>
             )}
+            <button
+              onClick={toggleTheme}
+              aria-label="Toggle Day/Night Mode"
+              title={themeMode === 'night' ? 'Switch to Day Mode' : 'Switch to Night Mode'}
+              className="flex items-center gap-1.5 rounded-xl border border-[#292929] bg-[#171717] px-3 py-1.5 text-xs font-medium text-[#A3A3A3] hover:border-[#FF6B00] hover:text-white transition"
+            >
+              {themeMode === 'night' ? (
+                <>
+                  <Sun className="h-3.5 w-3.5 text-[#FF8A00]" />
+                  <span className="hidden sm:inline">Day Mode</span>
+                </>
+              ) : (
+                <>
+                  <Moon className="h-3.5 w-3.5 text-[#FF6B00]" />
+                  <span className="hidden sm:inline">Night Mode</span>
+                </>
+              )}
+            </button>
             <button
               onClick={() => setFocusMode(true)}
               className="flex items-center gap-1.5 rounded-xl border border-[#292929] bg-[#171717] px-3 py-1.5 text-xs font-medium text-[#A3A3A3] hover:border-[#FF6B00] hover:text-white transition"

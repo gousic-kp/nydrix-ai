@@ -8,14 +8,18 @@ import {
   Compass,
   Eye,
   Lock,
+  Moon,
   ShieldCheck,
   Sliders,
   Sparkles,
+  Sun,
   Wifi,
 } from 'lucide-react';
 import { FuturisticAiNodeVisual, GlowingRoadBackground } from '../components/BrandVisuals';
+import { useApp } from '../context/AppContext';
 
 export const LandingPage: React.FC = () => {
+  const { themeMode, toggleTheme } = useApp();
   return (
     <div className="min-h-screen bg-[#080808] text-white">
       {/* Sticky Navigation */}
@@ -40,6 +44,25 @@ export const LandingPage: React.FC = () => {
           </nav>
 
           <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label="Toggle Day/Night Mode"
+              title={themeMode === 'night' ? 'Switch to Day Mode' : 'Switch to Night Mode'}
+              className="flex items-center gap-1.5 rounded-xl border border-[#292929] px-3 py-2 text-xs font-medium text-[#A3A3A3] hover:border-[#FF6B00] hover:text-white transition"
+            >
+              {themeMode === 'night' ? (
+                <>
+                  <Sun className="h-4 w-4 text-[#FF8A00]" />
+                  <span className="hidden sm:inline">Day</span>
+                </>
+              ) : (
+                <>
+                  <Moon className="h-4 w-4 text-[#FF6B00]" />
+                  <span className="hidden sm:inline">Night</span>
+                </>
+              )}
+            </button>
             <Link
               to="/login"
               className="rounded-xl border border-[#292929] px-4 py-2 text-sm font-medium text-[#A3A3A3] hover:border-[#FF6B00] hover:text-white transition"

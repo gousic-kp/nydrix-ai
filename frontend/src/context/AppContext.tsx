@@ -35,10 +35,15 @@ export interface GpsState {
   error: string | null;
 }
 
+export type ThemeMode = 'night' | 'day';
+
 interface AppContextValue {
   language: LanguageCode;
   setLanguage: (lang: LanguageCode) => void;
   t: (key: string) => string;
+  themeMode: ThemeMode;
+  setThemeMode: (mode: ThemeMode) => void;
+  toggleTheme: () => void;
   focusMode: boolean;
   setFocusMode: (val: boolean) => void;
   soundEnabled: boolean;
@@ -93,6 +98,13 @@ const AppContext = createContext<AppContextValue | undefined>(undefined);
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user } = useAuth();
   const [language, setLanguage] = useState<LanguageCode>('en');
+  const [themeMode, setThemeModeState] = useState<ThemeMode>(() => {
+    try {
+      return localStorage.getItem('nydrix_theme') === 'day' ? 'day' : 'night';
+    } catch {
+      return 'night';
+    }
+  });
   const [focusMode, setFocusMode] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [unreadNotifications, setUnreadNotifications] = useState(0);
@@ -113,14 +125,42 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   useEffect(() => {
+    try {
+      localStorage.setItem('nydrix_theme', themeMode);
+    } catch {
+      // ignore storage quota errors
+    }
+    if (typeof document !== 'undefined') {
+      document.documentElement.classList.toggle('day-mode', themeMode === 'day');
+    }
+  }, [themeMode]);
+
+  const setThemeMode = (mode: ThemeMode) => {
+    setThemeModeState(mode);
+    if (user) {
+      apiRequest('/api/v1/settings', {
+        method: 'PUT',
+        body: JSON.stringify({ theme: mode }),
+      }).catch(() => {});
+    }
+  };
+
+  const toggleTheme = () => {
+    setThemeMode(themeMode === 'night' ? 'day' : 'night');
+  };
+
+  useEffect(() => {
     if (!user) return;
-    apiRequest<{ settings: { language: LanguageCode; sound_enabled: boolean } }>('/api/v1/settings')
+    apiRequest<{ settings: { language: LanguageCode; sound_enabled: boolean; theme?: string } }>('/api/v1/settings')
       .then((res) => {
         if (res.settings?.language === 'ta' || res.settings?.language === 'en') {
           setLanguage(res.settings.language);
         }
         if (typeof res.settings?.sound_enabled === 'boolean') {
           setSoundEnabled(res.settings.sound_enabled);
+        }
+        if (res.settings?.theme === 'day' || res.settings?.theme === 'night') {
+          setThemeModeState(res.settings.theme);
         }
       })
       .catch(() => {});
@@ -270,6 +310,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         language,
         setLanguage,
         t,
+        themeMode,
+        setThemeMode,
+        toggleTheme,
         focusMode,
         setFocusMode,
         soundEnabled,

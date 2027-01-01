@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, asdict
+from dataclasses import dataclass, field, asdict
 from typing import Any, Dict, Optional
 import numpy as np
 from sklearn.preprocessing import StandardScaler
 
 from app.ai.baseline_engine import BaselineDelta
+from app.ai.dataset_engine import get_dataset_engine
 from app.cv.face_landmarker import FrameObservation
 from app.cv.feature_extractor import BehaviouralFeatures
 
@@ -29,6 +30,7 @@ class WorkloadEstimate:
     disclaimer: str
     contributing_indicators: Dict[str, float]
     explanation: str
+    ml_prediction: Optional[Dict[str, Any]] = field(default=None)
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
@@ -130,6 +132,26 @@ class ExperimentalWorkloadEngine:
             f"Primary contributing indicator: {top_driver}."
         )
 
+        ml_pred = None
+        try:
+            ml_pred = get_dataset_engine().predict_probabilities(
+                {
+                    "blink_frequency_bpm": features.blink_frequency_bpm,
+                    "mean_ear": features.mean_ear,
+                    "eye_closure_ratio": features.eye_closure_ratio,
+                    "eye_closure_duration_ms": features.eye_closure_duration_ms,
+                    "gaze_change_rate": features.gaze_change_rate,
+                    "gaze_variance": features.gaze_variance,
+                    "head_movement_rate": features.head_movement_rate,
+                    "facial_movement_index": features.facial_movement_index,
+                    "attention_consistency": features.attention_consistency,
+                    "environmental_complexity": environmental_complexity,
+                    "session_duration_min": session_duration_minutes,
+                }
+            )
+        except Exception:
+            ml_pred = None
+
         return WorkloadEstimate(
             workload_score=workload_score,
             classification=classification,
@@ -140,6 +162,7 @@ class ExperimentalWorkloadEngine:
             disclaimer=WORKLOAD_DISCLAIMER,
             contributing_indicators=contributions,
             explanation=explanation,
+            ml_prediction=ml_pred,
         )
 
 
